@@ -18,7 +18,7 @@ export default async function AlertsPage() {
   return (
     <>
       <PageHeader
-        title="Overdue alerts"
+        title="Overdue deals"
         description={
           isManager
             ? "Open deals across the team whose expected close date has passed. Only a deal's owner can dismiss its alert."
@@ -27,17 +27,17 @@ export default async function AlertsPage() {
       />
       <Card>
         {alerts.length === 0 ? (
-          <EmptyState icon={<BellRing className="h-5 w-5" />} title="No overdue deals" description="Nothing has slipped past its expected close date." />
+          <EmptyState icon={<BellRing className="h-5 w-5" />} title="Nothing is overdue" description="When an open deal passes its expected close date, it shows up here." />
         ) : (
           <ul className="divide-y divide-slate-100">
             {alerts.map((a) => (
               <li key={a.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
                 <div className="flex w-20 shrink-0 flex-col items-start sm:items-center">
-                  <span className="text-2xl font-semibold text-rose-600 tabular">{a.daysOverdue}</span>
+                  <span className="text-2xl leading-none font-semibold text-rose-600 tabular">{a.daysOverdue}</span>
                   <span className="text-[11px] text-slate-500">{a.daysOverdue === 1 ? "day late" : "days late"}</span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <Link href={`/deals/${a.id}`} className="font-medium text-slate-900 hover:text-brand-700">{a.title}</Link>
+                  <Link href={`/deals/${a.id}`} className="text-[14px] font-medium text-slate-900 hover:text-brand-700">{a.title}</Link>
                   <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
                     <span>{a.company.name}</span>
                     <StageBadge stage={a.stage} />

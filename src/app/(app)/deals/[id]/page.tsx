@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlarmClock, Building2, CalendarDays, ExternalLink } from "lucide-react";
+import { AlarmClock, ChevronRight, ExternalLink } from "lucide-react";
 import { requirePageUser } from "@/server/auth/current-user";
 import { getDealDetail } from "@/server/services/deals";
 import { getTimeline } from "@/server/services/timeline";
 import { listActiveReps } from "@/server/services/users";
 import { AppError } from "@/server/errors";
-import { Badge, Card, CardHeader, PageHeader } from "@/components/ui";
+import { Badge, Card, CardHeader, PageHeader, PropertyRow } from "@/components/ui";
 import { StageBadge } from "@/components/stage-badge";
 import { StageTrack } from "@/components/deals/stage-track";
 import { StageActions } from "@/components/deals/stage-actions";
@@ -37,29 +37,36 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
     <>
       <PageHeader
         eyebrow={
-          <Link href={`/companies/${deal.company.id}`} className="inline-flex items-center gap-1 hover:text-slate-900">
-            <Building2 className="h-3.5 w-3.5" /> {deal.company.name}
-            {deal.company.archived && <Badge className="ml-1 py-0 text-[10px]">Archived company</Badge>}
-          </Link>
+          <span className="flex items-center gap-1">
+            <Link href="/deals" className="hover:text-slate-900">Deals</Link>
+            <ChevronRight className="h-3 w-3 text-slate-400" />
+            <Link href={`/companies/${deal.company.id}`} className="hover:text-slate-900">{deal.company.name}</Link>
+            {deal.company.archived && <Badge className="ml-1 h-4 px-1.5 text-[10px]">Archived company</Badge>}
+          </span>
         }
         title={deal.title}
         description={
           <span className="inline-flex flex-wrap items-center gap-2">
             <StageBadge stage={deal.stage} />
-            {!deal.isOpen && deal.closedAt && <span>Closed {formatDateTime(deal.closedAt)}</span>}
-            {deal.isOverdue && <Badge tone="red"><AlarmClock className="h-3 w-3" /> Overdue since {formatDate(deal.expectedCloseDate)}</Badge>}
+            <span className="font-medium text-slate-700 tabular">{formatINR(deal.value, { paise: false })}</span>
+            <span className="text-slate-300">·</span>
+            <span>Owned by {deal.owner.name}</span>
+            {deal.isOverdue && <Badge tone="red"><AlarmClock className="h-3 w-3" /> Overdue</Badge>}
           </span>
         }
         actions={<DealToolbar deal={{ id: deal.id, title: deal.title, value: deal.value, expectedCloseDate: deal.expectedCloseDate }} canEdit={deal.permissions.canEdit} canDelete={deal.permissions.canDelete} />}
       />
 
       {deal.alertActive && (
-        <div className="mb-6 flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-rose-800">
-            <span className="font-semibold">This deal is past its expected close date</span> ({formatDate(deal.expectedCloseDate)}).{" "}
-            {deal.permissions.canDismissAlert
-              ? "Move the date, close the deal, or dismiss the alert."
-              : `Only the owner (${deal.owner.name}) can dismiss this alert.`}
+        <div className="mb-6 flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-start gap-2 text-[13px] text-rose-800">
+            <AlarmClock className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              <span className="font-semibold">Past its expected close date ({formatDate(deal.expectedCloseDate)}).</span>{" "}
+              {deal.permissions.canDismissAlert
+                ? "Move the date, close the deal, or dismiss this alert. If you change the date and it passes again, the alert comes back."
+                : `Only the owner (${deal.owner.name}) can dismiss this alert.`}
+            </span>
           </p>
           {deal.permissions.canDismissAlert && <DismissAlertButton dealId={deal.id} />}
         </div>
@@ -68,10 +75,10 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card>
-            <CardHeader title="Stage" subtitle="Deals move one stage at a time. Moving back needs a reason. Won/Lost are final until a manager reopens." />
-            <div className="px-5 py-5">
+            <CardHeader title="Deal stage" subtitle="Where this deal is in the sales process." />
+            <div className="space-y-6 px-5 pt-2 pb-5">
               <StageTrack stage={deal.stage} previousStage={deal.previousStage} />
-              <div className="mt-5">
+              <div className="border-t border-slate-100 pt-5">
                 <StageActions
                   dealId={deal.id}
                   stage={deal.stage}
@@ -85,9 +92,9 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
           </Card>
 
           <Card>
-            <CardHeader title="Activity" subtitle="Permanent record. Entries cannot be edited or deleted, by anyone." />
+            <CardHeader title="Activity" subtitle="Everything that happened to this deal. This history is permanent: nobody, including managers, can edit or delete it." />
             {deal.permissions.canAddNote && (
-              <div className="border-b border-slate-100 px-5 py-4">
+              <div className="border-y border-slate-100 bg-slate-50/50 px-5 py-4">
                 <NoteComposer dealId={deal.id} />
               </div>
             )}
@@ -97,46 +104,36 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
 
         <div className="space-y-6">
           <Card>
-            <CardHeader title="Deal value" />
-            <dl className="divide-y divide-slate-100 text-sm">
-              <Row label="Value"><span className="text-base font-semibold tabular">{formatINR(deal.value)}</span></Row>
-              <Row label={`Weighted (${deal.probability}%)`}><span className="tabular">{formatINR(deal.weightedValue)}</span></Row>
-              <Row label="Expected close">
-                <span className={`inline-flex items-center gap-1.5 ${deal.isOverdue ? "font-medium text-rose-600" : ""}`}>
-                  <CalendarDays className="h-3.5 w-3.5" /> {formatDate(deal.expectedCloseDate)}
-                </span>
-              </Row>
-              <Row label="Created">{formatDateTime(deal.createdAt)}</Row>
-              <Row label="Last updated">{formatDateTime(deal.updatedAt)}</Row>
+            <CardHeader title="Details" />
+            <dl className="pb-2">
+              <PropertyRow label="Value"><span className="font-semibold tabular">{formatINR(deal.value)}</span></PropertyRow>
+              <PropertyRow label="Chance of winning"><span className="tabular">{deal.probability}%</span> <span className="text-slate-400">({deal.isOpen ? "from its stage" : deal.stage === "WON" ? "won" : "lost"})</span></PropertyRow>
+              <PropertyRow label="Weighted value">
+                <span className="tabular">{formatINR(deal.weightedValue)}</span>
+              </PropertyRow>
+              <PropertyRow label="Expected close">
+                <span className={deal.isOverdue ? "font-medium text-rose-600" : ""}>{formatDate(deal.expectedCloseDate)}</span>
+              </PropertyRow>
+              <PropertyRow label="Company">
+                <Link href={`/companies/${deal.company.id}`} className="font-medium hover:text-brand-700">{deal.company.name}</Link>
+                <div className="text-xs text-slate-500">{deal.company.industry}</div>
+              </PropertyRow>
+              {deal.company.website && (
+                <PropertyRow label="Website">
+                  <a href={deal.company.website} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1 truncate text-brand-600 hover:underline">
+                    <span className="truncate">{deal.company.website.replace(/^https?:\/\//, "")}</span> <ExternalLink className="h-3 w-3 shrink-0" />
+                  </a>
+                </PropertyRow>
+              )}
+              <PropertyRow label="Created"><span className="text-slate-600">{formatDateTime(deal.createdAt)}</span></PropertyRow>
+              <PropertyRow label="Last updated"><span className="text-slate-600">{formatDateTime(deal.updatedAt)}</span></PropertyRow>
             </dl>
           </Card>
 
           <OwnerPanel dealId={deal.id} owner={deal.owner} canReassign={deal.permissions.canReassign} reps={reps} />
           <CollaboratorsPanel dealId={deal.id} ownerId={deal.owner.id} collaborators={deal.collaborators} canManage={deal.permissions.canManageCollaborators} reps={reps} />
-
-          <Card>
-            <CardHeader title="Company" />
-            <div className="space-y-1 px-5 py-4 text-sm">
-              <Link href={`/companies/${deal.company.id}`} className="font-medium text-slate-900 hover:text-brand-700">{deal.company.name}</Link>
-              <div className="text-slate-500">{deal.company.industry}</div>
-              {deal.company.website && (
-                <a href={deal.company.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand-600 hover:underline">
-                  {deal.company.website.replace(/^https?:\/\//, "")} <ExternalLink className="h-3 w-3" />
-                </a>
-              )}
-            </div>
-          </Card>
         </div>
       </div>
     </>
-  );
-}
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-4 px-5 py-3">
-      <dt className="text-slate-500">{label}</dt>
-      <dd className="text-right text-slate-900">{children}</dd>
-    </div>
   );
 }

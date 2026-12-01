@@ -29,9 +29,9 @@ export function NoteComposer({ dealId }: { dealId: string }) {
   return (
     <form onSubmit={submit} className="space-y-2">
       <ErrorBanner message={error} />
-      <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={2000} className="input" placeholder="Add a note: call summary, next step, why it slipped…" aria-label="Note" />
+      <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={2000} className="input" placeholder="Write a note: call summary, next step, why it slipped…" aria-label="Note" />
       <div className="flex items-center justify-between">
-        <span className="text-xs text-slate-400">Notes are permanent and cannot be edited.</span>
+        <span className="text-xs text-slate-400">Notes become part of the permanent history.</span>
         <Button type="submit" size="sm" variant="primary" disabled={busy || note.trim() === ""}>{busy ? "Adding…" : "Add note"}</Button>
       </div>
     </form>

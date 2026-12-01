@@ -19,7 +19,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
     <>
       <PageHeader
         title="Companies"
-        description={user.role === "MANAGER" ? "All active companies. Archived ones are under Archived companies." : "Companies you own, and companies where you work on a deal."}
+        description={user.role === "MANAGER" ? "The customers and prospects the team sells to. One company can have many deals." : "Companies you own, and companies where you work on a deal. One company can have many deals."}
         actions={<LinkButton href="/companies/new" variant="primary"><Plus className="h-4 w-4" /> New company</LinkButton>}
       />
       <Card>

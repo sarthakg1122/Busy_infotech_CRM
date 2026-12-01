@@ -2,7 +2,7 @@ import { ArrowLeftRight, BellOff, Pencil, Plus, RotateCcw, StickyNote, Trash2, U
 import type { TimelineEvent } from "@/server/services/timeline";
 import { STAGE_LABEL } from "@/domain/stages";
 import { formatDate, formatDateTime, formatINR } from "@/domain/format";
-import { EmptyState, cn } from "../ui";
+import { Avatar, EmptyState, cn } from "../ui";
 
 const FIELD_LABEL: Record<string, string> = { title: "Title", value: "Value", expectedCloseDate: "Expected close date" };
 
@@ -57,7 +57,7 @@ function describe(e: TimelineEvent): { icon: React.ReactNode; tone: string; text
 export function Timeline({ events }: { events: TimelineEvent[] }) {
   if (events.length === 0) return <EmptyState title="No activity yet" />;
   return (
-    <ol className="px-5 py-4">
+    <ol className="px-5 py-5">
       {events.map((e, i) => {
         const d = describe(e);
         return (
@@ -65,9 +65,9 @@ export function Timeline({ events }: { events: TimelineEvent[] }) {
             {i < events.length - 1 && <span className="absolute top-7 bottom-0 left-[13px] w-px bg-slate-200" aria-hidden />}
             <span className={cn("relative z-10 grid h-7 w-7 shrink-0 place-items-center rounded-full", d.tone)}>{d.icon}</span>
             <div className="min-w-0 flex-1 pt-0.5">
-              <p className="text-sm text-slate-600">{d.text}</p>
-              {d.body && <div className="mt-1.5 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">{d.body}</div>}
-              <time dateTime={e.at} className="mt-1 block text-xs text-slate-400">{formatDateTime(e.at)}</time>
+              <p className="text-[13px] leading-relaxed text-slate-600">{d.text}</p>
+              {d.body && <div className="mt-1.5 rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-2 text-[13px] text-slate-700">{d.body}</div>}
+              <time dateTime={e.at} className="mt-1 flex items-center gap-1.5 text-xs text-slate-400"><Avatar name={e.actor.name} size="xs" /> {formatDateTime(e.at)}</time>
             </div>
           </li>
         );

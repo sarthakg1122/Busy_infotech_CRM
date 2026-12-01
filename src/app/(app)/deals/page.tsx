@@ -52,10 +52,10 @@ export default async function DealsPage({ searchParams }: { searchParams: Search
     <>
       <PageHeader
         title={isManager ? "All deals" : "My deals"}
-        description={isManager ? "Every deal across every company." : "Every deal you own or collaborate on, across all your companies."}
+        description={isManager ? "Every deal across every company. Tick deals to reassign or advance them in bulk." : "Every deal you own or collaborate on, across all your companies."}
         actions={
           <>
-            <a href="/api/deals/export" className={buttonClass("secondary")}>
+            <a href="/api/deals/export" className={buttonClass("secondary")} title="Every open deal you can see, with weighted value">
               <Download className="h-4 w-4" /> Export CSV
             </a>
             <LinkButton href="/deals/new" variant="primary">
@@ -68,11 +68,11 @@ export default async function DealsPage({ searchParams }: { searchParams: Search
 
       <Card>
         <DealFilters params={p} companies={options.companies} owners={options.owners} isManager={isManager} />
-        <div className="flex items-center justify-between border-t border-slate-100 px-4 py-2.5 text-xs text-slate-500">
+        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/50 px-4 py-2 text-xs text-slate-500">
           <span>
-            <span className="font-semibold text-slate-900 tabular">{result.total}</span> {result.total === 1 ? "deal matches" : "deals match"}
+            <span className="font-semibold text-slate-900 tabular">{result.total}</span> {result.total === 1 ? "deal" : "deals"}
           </span>
-          <span className="hidden sm:inline">Sorted by {p.sort === "updatedAt" ? "last update" : p.sort === "value" ? "value" : "expected close date"} ({p.dir === "desc" ? "descending" : "ascending"})</span>
+          <span className="hidden sm:inline">Click a column header to sort · searched and paged on the server</span>
         </div>
         {result.items.length === 0 ? (
           <div className="border-t border-slate-100">

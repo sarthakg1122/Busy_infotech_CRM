@@ -5,7 +5,7 @@ import { Archive, ExternalLink, Handshake, Pencil, Plus } from "lucide-react";
 import { requirePageUser } from "@/server/auth/current-user";
 import { getCompany } from "@/server/services/companies";
 import { AppError } from "@/server/errors";
-import { Badge, Card, CardHeader, EmptyState, LinkButton, PageHeader } from "@/components/ui";
+import { Badge, Card, CardHeader, EmptyState, LinkButton, PageHeader, Person } from "@/components/ui";
 import { StageBadge } from "@/components/stage-badge";
 import { ArchiveButton } from "@/components/companies/archive-button";
 import { formatDate, formatINR } from "@/domain/format";
@@ -54,7 +54,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
         }
       />
       {archived && (
-        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-[13px] text-amber-900">
           This company is archived: it is hidden from company lists and no new deals can be added. Its deals below are kept and still count in the pipeline.
         </div>
       )}
@@ -68,7 +68,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px]">
-              <thead className="border-b border-slate-100 bg-slate-50/60">
+              <thead className="border-b border-slate-100">
                 <tr>
                   <th className="th">Deal</th>
                   <th className="th">Stage</th>
@@ -82,7 +82,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
                   <tr key={d.id} className="hover:bg-slate-50">
                     <td className="td"><Link href={`/deals/${d.id}`} className="font-medium text-slate-900 hover:text-brand-700">{d.title}</Link></td>
                     <td className="td"><StageBadge stage={d.stage} /></td>
-                    <td className="td">{d.owner.name}</td>
+                    <td className="td"><Person name={d.owner.name} size="xs" /></td>
                     <td className="td text-right font-medium tabular">{formatINR(d.value, { paise: false })}</td>
                     <td className="td">{formatDate(d.expectedCloseDate)}</td>
                   </tr>
