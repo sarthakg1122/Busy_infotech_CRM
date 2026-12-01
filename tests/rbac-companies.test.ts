@@ -74,14 +74,18 @@ describe("companies (goal 2)", () => {
     const saved = await prisma.company.findUniqueOrThrow({ where: { id: c.id } });
     expect(saved).toMatchObject({ ownerId: ravi.id, website: "https://acme.in" });
 
-    await expect(createCompany(manager, { name: "X", industry: "Y" })).rejects.toMatchObject({ status: 403 });
-    await expect(createCompany(manager, { name: "X", industry: "Y", ownerId: manager.id })).rejects.toMatchObject({ status: 422 });
-    await expect(createCompany(manager, { name: "X", industry: "Y", ownerId: ravi.id })).resolves.toBeDefined();
+    await expect(createCompany(manager, { name: "X", industry: "Y", website: "x.in" })).rejects.toMatchObject({ status: 403 });
+    await expect(createCompany(manager, { name: "X", industry: "Y", website: "x.in", ownerId: manager.id })).rejects.toMatchObject({ status: 422 });
+    await expect(createCompany(manager, { name: "X", industry: "Y", website: "x.in", ownerId: ravi.id })).resolves.toBeDefined();
   });
 
   it("rejects bad input, including non-http websites", async () => {
     const { ravi } = await makeTeam();
-    await expect(createCompany(ravi, { name: "", industry: "Y" })).rejects.toMatchObject({ status: 422 });
+    await expect(createCompany(ravi, { name: "", industry: "Y", website: "x.in" })).rejects.toMatchObject({ status: 422 });
+    // Website is required (the brief lists it among a company's fields).
+    await expect(createCompany(ravi, { name: "X", industry: "Y" })).rejects.toMatchObject({ status: 422 });
+    await expect(createCompany(ravi, { name: "X", industry: "Y", website: "" })).rejects.toMatchObject({ status: 422 });
+    await expect(updateCompany(ravi, (await makeCompany(ravi)).id, { website: "" })).rejects.toMatchObject({ status: 422 });
     await expect(createCompany(ravi, { name: "X", industry: "Y", website: "javascript:alert(1)" })).rejects.toMatchObject({ status: 422 });
   });
 
@@ -127,6 +131,6 @@ describe("companies (goal 2)", () => {
   it("inactive users cannot own companies", async () => {
     const { manager } = await makeTeam();
     const gone = await makeUser("REP", "Left Company", { isActive: false });
-    await expect(createCompany(manager, { name: "X", industry: "Y", ownerId: gone.id })).rejects.toMatchObject({ status: 422 });
+    await expect(createCompany(manager, { name: "X", industry: "Y", website: "x.in", ownerId: gone.id })).rejects.toMatchObject({ status: 422 });
   });
 });

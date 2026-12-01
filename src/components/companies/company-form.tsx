@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button, Card, ErrorBanner, Field, LinkButton } from "../ui";
 import { api } from "../api-client";
 
-type Initial = { id?: string; name: string; industry: string; website: string | null; ownerId: string };
+type Initial = { id?: string; name: string; industry: string; website: string; ownerId: string };
 
 export function CompanyForm({ initial, reps, canChooseOwner }: { initial: Initial; reps: { id: string; name: string }[]; canChooseOwner: boolean }) {
   const router = useRouter();
@@ -37,7 +37,7 @@ export function CompanyForm({ initial, reps, canChooseOwner }: { initial: Initia
         <Field label="Company name" htmlFor="name"><input id="name" name="name" required maxLength={200} defaultValue={initial.name} className="input" /></Field>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Industry" htmlFor="industry"><input id="industry" name="industry" required maxLength={100} defaultValue={initial.industry} className="input" placeholder="e.g. Manufacturing" /></Field>
-          <Field label="Website" htmlFor="website" hint="Optional. https:// is added if missing."><input id="website" name="website" maxLength={300} defaultValue={initial.website ?? ""} className="input" placeholder="example.com" /></Field>
+          <Field label="Website" htmlFor="website" hint="https:// is added if missing."><input id="website" name="website" required maxLength={300} defaultValue={initial.website} className="input" placeholder="example.com" /></Field>
         </div>
         {canChooseOwner ? (
           <Field label="Owning sales rep" htmlFor="ownerId">

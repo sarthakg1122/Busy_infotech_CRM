@@ -13,7 +13,7 @@ export default async function NewCompanyPage() {
   return (
     <>
       <PageHeader title="New company" />
-      <CompanyForm initial={{ name: "", industry: "", website: null, ownerId: isManager ? "" : user.id }} reps={reps} canChooseOwner={isManager} />
+      <CompanyForm initial={{ name: "", industry: "", website: "", ownerId: isManager ? "" : user.id }} reps={reps} canChooseOwner={isManager} />
     </>
   );
 }

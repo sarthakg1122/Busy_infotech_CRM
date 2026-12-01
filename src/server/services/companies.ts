@@ -7,27 +7,28 @@ import { boolParam, parse } from "../validation";
 import { assertActiveRep } from "./users";
 import { toDealSummary, dealSummarySelect, type DealSummary } from "./deal-dto";
 
-/** Only http(s) URLs are accepted: the website is rendered as a link, so `javascript:` must never get in. */
+/**
+ * Required: the brief lists the website among the fields a company is created with.
+ * Only http(s) URLs are accepted: the website is rendered as a link, so `javascript:` must never get in.
+ */
 const website = z
-  .string()
+  .string({ error: "Website is required" })
   .trim()
+  .min(1, "Website is required")
   .max(300)
-  .transform((v) => (v === "" ? null : /^https?:\/\//i.test(v) ? v : `https://${v}`))
+  .transform((v) => (/^https?:\/\//i.test(v) ? v : `https://${v}`))
   .refine((v) => {
-    if (v === null) return true;
     try {
       const u = new URL(v);
       return (u.protocol === "http:" || u.protocol === "https:") && u.hostname.includes(".");
     } catch {
       return false;
     }
-  }, "Enter a valid website, e.g. example.com")
-  .nullable()
-  .optional();
+  }, "Enter a valid website, e.g. example.com");
 
 const companyInput = z.object({
-  name: z.string().trim().min(1, "Name is required").max(200),
-  industry: z.string().trim().min(1, "Industry is required").max(100),
+  name: z.string({ error: "Name is required" }).trim().min(1, "Name is required").max(200),
+  industry: z.string({ error: "Industry is required" }).trim().min(1, "Industry is required").max(100),
   website,
   ownerId: z.string().uuid().optional(),
 });
@@ -43,7 +44,7 @@ export type CompanyRow = {
   id: string;
   name: string;
   industry: string;
-  website: string | null;
+  website: string;
   owner: { id: string; name: string };
   archivedAt: string | null;
   createdAt: string;
@@ -143,7 +144,7 @@ export async function createCompany(actor: Actor, rawInput: unknown) {
 
   const t = now();
   return prisma.company.create({
-    data: { name: input.name, industry: input.industry, website: input.website ?? null, ownerId, createdAt: t, updatedAt: t },
+    data: { name: input.name, industry: input.industry, website: input.website, ownerId, createdAt: t, updatedAt: t },
     select: { id: true },
   });
 }
@@ -164,7 +165,7 @@ export async function updateCompany(actor: Actor, id: string, rawInput: unknown)
     data: {
       name: input.name,
       industry: input.industry,
-      website: input.website === undefined ? undefined : input.website,
+      website: input.website,
       ownerId: input.ownerId,
       updatedAt: now(),
     },
