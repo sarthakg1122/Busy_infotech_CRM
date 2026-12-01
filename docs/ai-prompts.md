@@ -106,6 +106,23 @@ These are real mistakes in the agent's own output during this session, in the or
     TRUNCATE-not-blocked trigger design was a *consequence* of the reversal; it was actually
     written that way earlier. *Caught on re-reading the doc* and corrected before committing.
 
+### Follow-up: "read the readme file and crossverify u r fulfilling all the requirements"
+
+**What I got:** a sentence-by-sentence re-read of the 10 goals against the code. It found two real
+gaps in the agent's own earlier work, plus the missing live URL:
+- **Goal 10 was implemented too narrowly.** Reps only saw alerts for deals they *own*; the brief says
+  "**any** open deal whose expected close date has passed appears". Fixed: alerts are now scoped to
+  what the viewer can see (decisions.md #11).
+- **Goal 2: website had been made optional**, though the brief lists it as a company field. Fixed
+  with a new migration making it NOT NULL (decisions.md #12).
+- Closed-deal detail locking was flagged as an *interpretation* beyond the brief and documented
+  (decisions.md #13) rather than changed.
+
+**Also run before that:** a 10-point checklist (manager sees all, rep blocked from others' deals,
+no stage skipping, backward needs reason, reopen to previous stage, collaborators, bulk per-deal
+results, CSV, dashboard = DB, alert re-appears), verified end to end over HTTP against the running app
+with every number cross-checked by an independent SQL query. All passed.
+
 ### What I verified myself
 <!-- Fill this in honestly before submitting: what you personally read, ran, or clicked through. -->
 - [ ] Read `src/domain/stages.ts` and can explain every rejection path.

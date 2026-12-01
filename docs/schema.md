@@ -30,7 +30,7 @@ users 1───* companies 1───* deals *───* users   (via deal_coll
 | id | uuid PK | |
 | name | varchar(200) | not unique (duplicate detection is a stretch goal) |
 | industry | varchar(100) | |
-| website | varchar(300) NULL | app only accepts http(s) URLs (it's rendered as a link) |
+| website | varchar(300) NOT NULL | required (brief lists it); app only accepts http(s) URLs since it's rendered as a link. Was nullable in the first migration; made NOT NULL in `*_company_website_required` |
 | owner_id | uuid FK → users, RESTRICT | must be an active REP (app rule) |
 | archived_at | timestamptz NULL | NULL = active. Archiving touches nothing else |
 | created_at, updated_at | timestamptz(3) | |

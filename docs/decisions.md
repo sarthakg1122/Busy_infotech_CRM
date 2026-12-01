@@ -40,7 +40,8 @@ Each entry is a choice that actually shaped this codebase, with the alternative 
   reset additionally covers moving the date away and back to the same old day. Nothing is
   scheduled: alerts are computed, not stored.
 - **Trade-off:** one dismissal per deal (the owner's), not per user. Fine because only the owner can
-  dismiss; managers see all active alerts read-only.
+  dismiss, and the dismissal is the owner saying "I know"; everyone else who can see the deal sees
+  the alert until then (see decision 11 for who sees it).
 
 ## Decision 4: Audit immutability enforced by the database, and notes are just events
 
@@ -130,3 +131,36 @@ Each entry is a choice that actually shaped this codebase, with the alternative 
   wasn't needed: per-test TRUNCATE already gives isolation, and `migrate deploy` (non-destructive)
   keeps the schema current. This works because the audit trigger had been written from the start
   to block UPDATE/DELETE but not TRUNCATE. The setup also refuses to run against a URL without "test" in it.
+
+## Decision 11: Who sees an overdue alert
+
+- **Chose (finally):** every overdue open deal the viewer can see appears in their alerts and badge:
+  owned *and* collaborating deals for a rep, the whole team for a manager. Only the owner can dismiss.
+- **Rejected (originally chosen):** reps see alerts only for deals they own.
+- **Why:** the first version reasoned "only the owner can act on it, so only the owner should be
+  nagged". Re-reading the brief line by line before submitting, goal 10 says "**any** open deal whose
+  expected close date has passed appears in an alerts area". A collaborator who updates the deal
+  is exactly who should know it slipped.
+- **Later reversed:** changed from owner-only to visibility-scoped (`alertWhere` now ANDs
+  `dealScope(actor)`), the test renamed to "everyone who can see the deal sees the alert; only the
+  owner can dismiss it", and the deal page shows non-owners the banner without a dismiss button.
+
+## Decision 12: Company website optional → required
+
+- **Chose (finally):** website is required (`NOT NULL`, validated as an http(s) URL).
+- **Rejected (originally chosen):** optional, on the reasoning that small prospects may not have one.
+- **Why / Later reversed:** the brief says companies are created "with a name, an industry, a website,
+  and an owning sales rep". Making a listed field optional was my product opinion overriding the
+  spec, so it was reversed with a second migration (`*_company_website_required`) rather than by
+  editing the first one, so the history shows the change.
+
+## Decision 13: Closed deals' details are locked, not only their stage
+
+- **Chose:** a Won/Lost deal's title, value and close date can't be edited until a manager reopens it.
+  Notes are still allowed (explaining why a deal was lost is the point of notes).
+- **Rejected:** locking only the stage, which is the minimum the brief states ("closes to further
+  stage changes").
+- **Why:** editing a Won deal's value would silently change "won this month" revenue after the fact,
+  which is the "quietly rewritten" problem the brief opens with. Reopen is one click for a manager
+  and leaves a timeline entry. This is an interpretation beyond the brief, stated here so it isn't
+  mistaken for a missing feature.
