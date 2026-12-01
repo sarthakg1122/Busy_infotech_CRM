@@ -123,6 +123,32 @@ no stage skipping, backward needs reason, reopen to previous stage, collaborator
 results, CSV, dashboard = DB, alert re-appears), verified end to end over HTTP against the running app
 with every number cross-checked by an independent SQL query. All passed.
 
+### Follow-up: UI redesign ("Linear + Attio inspiration… keep it simple so I can explain it to HR")
+
+**What I got:** a redesign of the presentation layer only (no backend, schema or API changes): new
+design tokens and shared components (avatars, info notes, property rows), a grouped sidebar with
+a "Your access" card explaining the role rules, a dashboard built around a "Pipeline by stage" flow
+that explains the lifecycle and weighted value in one picture, stage tabs and a floating bulk-action
+bar on the deals list, a stepper and "What can happen next" on the deal page, and one-click demo
+logins (only when `NEXT_PUBLIC_DEMO_PASSWORD` is set). Checked with typecheck, the 142 tests, a
+production build, the 10-point HTTP verification and headless-Chrome screenshots at desktop, tablet
+and phone widths.
+
+**What was wrong, and how it was caught:**
+- The demo-login hints said "Sees only *his* own deals", guessing pronouns for the demo people.
+  Caught on screenshot review; reworded to "the deals they own or collaborate on".
+- On phones the weekly chart's week labels overlapped ("16 Nov23 NoThis week") because every label
+  was forced on. Caught on the mobile screenshot; Recharts now skips labels that don't fit.
+- "Closed as **Won** ." had stray gaps because flex spacing applied to the bold word. Caught on
+  screenshot; text wrapped in a span.
+- Browser runs intermittently logged a React streaming error (`$RS … parentNode`) and once a
+  hydration error (#418), not reproducible on demand. One confusion was self-inflicted: running
+  `next dev` in the same folder overwrote the production build the test server was using. The
+  remaining suspect was the Inter font loaded at runtime from an external site (rsms.me), which also
+  made one page load stall. Switched to `next/font` (downloaded at build, served by the app). After
+  that: 0 errors in 45 consecutive page loads and three full screenshot passes. Not proven to be
+  the cause, since the error never reproduced on demand.
+
 ### What I verified myself
 <!-- Fill this in honestly before submitting: what you personally read, ran, or clicked through. -->
 - [ ] Read `src/domain/stages.ts` and can explain every rejection path.

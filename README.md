@@ -37,6 +37,7 @@ Log in with any account from `SUBMISSION.md` (password = your `SEED_DEMO_PASSWOR
 | `DIRECT_URL` | Non-pooled URL for `prisma migrate` (same as `DATABASE_URL` locally) |
 | `SESSION_SECRET` | ≥ 32 random chars to sign session cookies (`openssl rand -base64 48`) |
 | `SEED_DEMO_PASSWORD` | Password given to every seeded demo account (seed only) |
+| `NEXT_PUBLIC_DEMO_PASSWORD` | Optional, public demo only: shows one-click demo-account buttons on the login page. Set it to the same value as `SEED_DEMO_PASSWORD`; leave unset for a real deployment. Read at build time |
 | `TEST_DATABASE_URL` | Tests only: a **disposable** database whose name contains `test` (or put it in `.env.test`) |
 
 ## Tests
@@ -105,7 +106,8 @@ Errors look like `{"error": {"code": "SKIPS_STAGES", "message": "Stages cannot b
    ```
 3. **App**: import the GitHub repo in Vercel (framework: Next.js; the build command comes from
    `package.json`: `prisma generate && next build`). Set `DATABASE_URL` (pooled, with
-   `?pgbouncer=true&connection_limit=1`), `DIRECT_URL`, `SESSION_SECRET`. Deploy.
+   `?pgbouncer=true&connection_limit=1`), `DIRECT_URL`, `SESSION_SECRET`, and for the reviewer demo
+   `NEXT_PUBLIC_DEMO_PASSWORD` (same as the seed password). Deploy.
 4. Open the URL in a private window and log in as the manager and as a rep.
 
 To re-seed later (dates are relative to seed time), empty the database first

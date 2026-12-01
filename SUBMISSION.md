@@ -38,7 +38,8 @@
 
 ## Demo credentials
 
-All accounts use the password **`Demo@1234`** (the `SEED_DEMO_PASSWORD` used when seeding).
+On the live demo the login page has **one-click buttons** for each account below. To type them
+instead, all accounts use the password **`Demo@1234`** (the `SEED_DEMO_PASSWORD` used when seeding).
 
 | Role | Email | Password |
 |------|-------|----------|
