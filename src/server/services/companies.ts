@@ -184,3 +184,12 @@ export async function setCompanyArchived(actor: Actor, id: string, archived: boo
     select: { id: true, archivedAt: true },
   });
 }
+
+/** Active companies the actor can add deals to (for the new-deal form). */
+export async function companyOptionsForNewDeal(actor: Actor) {
+  return prisma.company.findMany({
+    where: { AND: [companyScope(actor), { archivedAt: null }] },
+    select: { id: true, name: true },
+    orderBy: { name: "asc" },
+  });
+}
