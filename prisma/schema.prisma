@@ -1,0 +1,160 @@
+// Sales CRM schema. See docs/schema.md for the reasoning behind each table.
+// Things Prisma cannot express (CHECK constraints, the append-only trigger on
+// deal_events) live in the hand-edited SQL of the first migration.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  MANAGER
+  REP
+}
+
+enum DealStage {
+  NEW
+  QUALIFIED
+  PROPOSAL
+  NEGOTIATION
+  WON
+  LOST
+}
+
+enum DealEventType {
+  CREATED
+  DETAILS_UPDATED
+  STAGE_CHANGED
+  REOPENED
+  OWNER_CHANGED
+  COLLABORATOR_ADDED
+  COLLABORATOR_REMOVED
+  NOTE_ADDED
+  ALERT_DISMISSED
+  DELETED
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String   @db.VarChar(120)
+  /// Always stored lower-cased; login lower-cases input before lookup.
+  email        String   @unique @db.VarChar(254)
+  passwordHash String   @map("password_hash")
+  role         Role
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  ownedCompanies    Company[]           @relation("CompanyOwner")
+  ownedDeals        Deal[]              @relation("DealOwner")
+  collaborations    DealCollaborator[]  @relation("Collaborator")
+  collaboratorsAdded DealCollaborator[] @relation("CollaboratorAddedBy")
+  eventsActed       DealEvent[]         @relation("EventActor")
+  eventsFromOwner   DealEvent[]         @relation("EventFromOwner")
+  eventsToOwner     DealEvent[]         @relation("EventToOwner")
+  eventsSubject     DealEvent[]         @relation("EventSubject")
+
+  @@map("users")
+}
+
+model Company {
+  id         String    @id @default(uuid()) @db.Uuid
+  name       String    @db.VarChar(200)
+  industry   String    @db.VarChar(100)
+  website    String?   @db.VarChar(300)
+  ownerId    String    @map("owner_id") @db.Uuid
+  /// NULL = active. Archiving only sets this; deals are untouched.
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  owner User   @relation("CompanyOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  deals Deal[]
+
+  @@index([ownerId])
+  @@index([archivedAt, name])
+  @@map("companies")
+}
+
+model Deal {
+  id                String     @id @default(uuid()) @db.Uuid
+  companyId         String     @map("company_id") @db.Uuid
+  title             String     @db.VarChar(200)
+  /// Exact decimal: up to 999,999,999,999.99. Never a float.
+  value             Decimal    @db.Decimal(14, 2)
+  expectedCloseDate DateTime   @map("expected_close_date") @db.Date
+  ownerId           String     @map("owner_id") @db.Uuid
+  stage             DealStage  @default(NEW)
+  /// Stage the deal was in before its most recent stage change.
+  /// For a closed deal this is the stage a manager reopen returns it to.
+  previousStage     DealStage? @map("previous_stage")
+  /// Set when the deal reaches WON/LOST, cleared on reopen.
+  closedAt          DateTime?  @map("closed_at") @db.Timestamptz(3)
+  /// The expected_close_date whose overdue alert the owner dismissed.
+  /// An alert is active only while this differs from expected_close_date.
+  alertDismissedForDate DateTime? @map("alert_dismissed_for_date") @db.Date
+  /// Soft delete: deleted deals keep their audit history.
+  deletedAt         DateTime?  @map("deleted_at") @db.Timestamptz(3)
+  createdAt         DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime   @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  company       Company            @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  owner         User               @relation("DealOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  collaborators DealCollaborator[]
+  events        DealEvent[]
+
+  @@index([companyId])
+  @@index([ownerId, stage])
+  @@index([stage, expectedCloseDate])
+  @@index([updatedAt])
+  @@index([closedAt])
+  @@map("deals")
+}
+
+/// Many-to-many: deals <-> users who collaborate on them.
+model DealCollaborator {
+  dealId    String   @map("deal_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  addedById String   @map("added_by_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  deal    Deal @relation(fields: [dealId], references: [id], onDelete: Restrict)
+  user    User @relation("Collaborator", fields: [userId], references: [id], onDelete: Restrict)
+  addedBy User @relation("CollaboratorAddedBy", fields: [addedById], references: [id], onDelete: Restrict)
+
+  @@id([dealId, userId])
+  @@index([userId])
+  @@map("deal_collaborators")
+}
+
+/// Append-only audit log. UPDATE and DELETE are blocked by a database trigger.
+model DealEvent {
+  id            BigInt        @id @default(autoincrement())
+  dealId        String        @map("deal_id") @db.Uuid
+  actorId       String        @map("actor_id") @db.Uuid
+  type          DealEventType
+  fromStage     DealStage?    @map("from_stage")
+  toStage       DealStage?    @map("to_stage")
+  reason        String?       @db.VarChar(500)
+  fromOwnerId   String?       @map("from_owner_id") @db.Uuid
+  toOwnerId     String?       @map("to_owner_id") @db.Uuid
+  /// The user an event is about (e.g. the collaborator added/removed).
+  subjectUserId String?       @map("subject_user_id") @db.Uuid
+  note          String?       @db.VarChar(2000)
+  metadata      Json?
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  deal        Deal  @relation(fields: [dealId], references: [id], onDelete: Restrict)
+  actor       User  @relation("EventActor", fields: [actorId], references: [id], onDelete: Restrict)
+  fromOwner   User? @relation("EventFromOwner", fields: [fromOwnerId], references: [id], onDelete: Restrict)
+  toOwner     User? @relation("EventToOwner", fields: [toOwnerId], references: [id], onDelete: Restrict)
+  subjectUser User? @relation("EventSubject", fields: [subjectUserId], references: [id], onDelete: Restrict)
+
+  @@index([dealId, id])
+  @@map("deal_events")
+}

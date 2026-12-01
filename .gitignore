@@ -10,3 +10,9 @@ venv/
 .env.*.local
 *.log
 .DS_Store
+# local / generated
+.env.test
+next-env.d.ts
+*.tsbuildinfo
+coverage/
+.vercel
