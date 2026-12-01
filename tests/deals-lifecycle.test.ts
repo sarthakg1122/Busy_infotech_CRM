@@ -27,7 +27,7 @@ describe("deals (goal 3)", () => {
     [{ title: "" }, "empty title"],
     [{ expectedCloseDate: "2026-02-30" }, "impossible date"],
     [{ companyId: "not-a-uuid" }, "bad company id"],
-  ])("rejects invalid input: %o (%s)", async (override) => {
+  ] as Array<[Record<string, string>, string]>)("rejects invalid input: %o (%s)", async (override) => {
     const { ravi } = await makeTeam();
     const c = await makeCompany(ravi);
     await expect(createDeal(ravi, { companyId: c.id, title: "T", value: "100", expectedCloseDate: "2027-01-01", ...override })).rejects.toMatchObject({ status: 422 });
