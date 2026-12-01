@@ -22,8 +22,9 @@ import { isAlertActive } from "@/domain/alerts";
 const money = z
   .union([z.string(), z.number()])
   .transform((v) => String(v).trim().replace(/,/g, ""))
-  .refine((v) => MONEY_PATTERN.test(v), "Value must be a positive amount with at most 2 decimal places")
-  .refine((v) => new Decimal(v).gt(0), "Value must be greater than zero");
+  // One refine, not two: Zod runs every chained refine even after one fails, and
+  // `new Decimal("abc")` throws, which turned bad input into a 500 (caught by tests).
+  .refine((v) => MONEY_PATTERN.test(v) && new Decimal(v).gt(0), "Value must be an amount greater than zero, with at most 2 decimal places");
 
 const dateOnly = z.string().refine(isValidDateOnly, "Use a valid date (YYYY-MM-DD)");
 
