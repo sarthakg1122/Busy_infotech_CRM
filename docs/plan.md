@@ -23,4 +23,36 @@ view polish. Never cut: server-side enforcement of goals 1, 4, 7 (partial succes
 
 ## What actually happened
 
-_(filled in at the end — see below)_
+**Honest summary:** the build was not spread over a week. It was done on 1 Dec 2026 in one
+continuous AI-assisted session (Claude Code doing the typing, me directing and reviewing; see
+`ai-prompts.md`). Wall-clock time from unpacking the zip to the docs commit was roughly **1.5 hours**,
+far under the 12-hour estimate, because the agent writes code much faster than a person. The
+commit timestamps are real and show that compressed timeline; nothing was backdated.
+
+### Order actually followed (matches the commit log)
+
+| Time (IST) | Step | vs. plan |
+|---|---|---|
+| 18:05–18:21 | Read the brief, templates, PDF and email screenshots; chose stack; first commit = untouched brief | as planned |
+| 18:21–18:48 | Schema + migration (CHECKs, append-only trigger), domain rules, auth/RBAC, all services and API routes | slices 1–5 written in one sitting, then committed as five logical commits once they type-checked; the commit times are identical for that reason |
+| 18:48–18:53 | Tests against real Postgres (142); one real bug found and fixed in its own commit | as planned (before UI) |
+| 18:53–18:58 | UI pages; seed through the real services | UI was partly drafted while npm/Postgres were downloading, then finished here |
+| 18:58–19:05 | Production build, headless-Chrome screenshots of every main screen and of the bulk/backward-move flows; mobile title fix | not in the original plan; added because screenshots are the only way to check the UI without a person clicking |
+| 19:05– | Docs (architecture, decisions, this file, ai-prompts), SUBMISSION.md, README | as planned |
+
+### What took longer than expected
+- **Tooling, not code**: a slow network made `npm install` and `brew install postgresql` take ~25
+  minutes, and two overlapping installs corrupted `node_modules` (see ai-prompts.md #4).
+- **Test database setup**: Prisma refused `migrate reset` under an AI agent; the approach was changed
+  (decisions.md #10).
+
+### What was cut or deferred
+- **Deployment** depends on accounts the agent doesn't have (Vercel, Neon/Supabase). The app is
+  production-built and verified locally; see SUBMISSION.md for status and exact steps.
+- No stretch goals. Not built on purpose (architecture.md, "What I decided not to build"): deleted-deal
+  restore, login rate limiting, optimistic locking for plain edits, real-time updates.
+
+### Deviation from the 12-hour plan
+The plan's order held (rules → tests → UI → seed → docs). The time didn't: the estimate assumed a
+person typing. The time saved went into things the plan didn't budget for: a full 36-pair test of the
+stage machine, a concurrency test for simultaneous Won/Lost, and browser screenshots of every screen.
