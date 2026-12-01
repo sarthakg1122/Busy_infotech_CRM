@@ -110,5 +110,20 @@ Errors look like `{"error": {"code": "SKIPS_STAGES", "message": "Stages cannot b
    `NEXT_PUBLIC_DEMO_PASSWORD` (same as the seed password). Deploy.
 4. Open the URL in a private window and log in as the manager and as a rep.
 
+### Alternative: Render (database + app on one provider)
+
+`render.yaml` is a Render Blueprint: **New → Blueprint →** this repo creates a free Postgres database
+and a free web service, wires `DATABASE_URL`/`DIRECT_URL`, generates `SESSION_SECRET`, and runs
+`prisma migrate deploy` on every build. Then seed once from your machine with the database's
+**External** connection string:
+
+```bash
+DATABASE_URL="<external url>?sslmode=require" DIRECT_URL="<external url>?sslmode=require" \
+SEED_DEMO_PASSWORD="Demo@1234" npm run db:seed
+```
+
+Free Render web services sleep after ~15 minutes idle (first request then takes up to a minute), and
+free Render Postgres databases expire after a limited period; check Render's current free-tier terms.
+
 To re-seed later (dates are relative to seed time), empty the database first
 (`npx prisma migrate reset`, run by a person), then `npm run db:seed`.
