@@ -53,12 +53,15 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
         actions={<DealToolbar deal={{ id: deal.id, title: deal.title, value: deal.value, expectedCloseDate: deal.expectedCloseDate }} canEdit={deal.permissions.canEdit} canDelete={deal.permissions.canDelete} />}
       />
 
-      {deal.alertActive && deal.permissions.canDismissAlert && (
+      {deal.alertActive && (
         <div className="mb-6 flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-rose-800">
-            <span className="font-semibold">This deal is past its expected close date</span> ({formatDate(deal.expectedCloseDate)}). Move the date, close the deal, or dismiss the alert.
+            <span className="font-semibold">This deal is past its expected close date</span> ({formatDate(deal.expectedCloseDate)}).{" "}
+            {deal.permissions.canDismissAlert
+              ? "Move the date, close the deal, or dismiss the alert."
+              : `Only the owner (${deal.owner.name}) can dismiss this alert.`}
           </p>
-          <DismissAlertButton dealId={deal.id} />
+          {deal.permissions.canDismissAlert && <DismissAlertButton dealId={deal.id} />}
         </div>
       )}
 

@@ -141,8 +141,8 @@ describe("past-due alerts (goal 10)", () => {
     expect(await countActiveAlerts(ravi)).toBe(1);
   });
 
-  it("only the owner can dismiss; managers see team alerts; collaborators don't get the badge", async () => {
-    const { manager, ravi, asha } = await makeTeam();
+  it("everyone who can see the deal sees the alert; only the owner can dismiss it", async () => {
+    const { manager, ravi, asha, kiran } = await makeTeam();
     at("2026-11-01T10:00:00Z");
     const { id } = await makeDeal(ravi, { expectedCloseDate: "2026-11-02" });
     await addCollaborator(ravi, id, { userId: asha.id });
@@ -150,8 +150,12 @@ describe("past-due alerts (goal 10)", () => {
     await expect(dismissAlert(manager, id)).rejects.toMatchObject({ status: 403 });
     await expect(dismissAlert(asha, id)).rejects.toMatchObject({ status: 403 });
     expect(await countActiveAlerts(manager)).toBe(1);
-    expect(await countActiveAlerts(asha)).toBe(0);
+    expect(await countActiveAlerts(asha)).toBe(1); // collaborator sees it ("any open deal")
     expect((await listActiveAlerts(manager))[0].canDismiss).toBe(false);
+    expect((await listActiveAlerts(asha))[0].canDismiss).toBe(false);
+    expect(await countActiveAlerts(kiran)).toBe(0); // not involved: can't see the deal, so no alert
+    await dismissAlert(ravi, id);
+    expect(await countActiveAlerts(asha)).toBe(0); // owner's dismissal hides it for everyone
   });
 
   it("dismissal persists, and closing the deal clears the alert", async () => {

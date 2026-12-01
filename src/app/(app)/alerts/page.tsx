@@ -22,7 +22,7 @@ export default async function AlertsPage() {
         description={
           isManager
             ? "Open deals across the team whose expected close date has passed. Only a deal's owner can dismiss its alert."
-            : "Your open deals whose expected close date has passed. Dismissing hides the alert for that date; if the date changes and passes again, it comes back."
+            : "Open deals you own or collaborate on whose expected close date has passed. The owner can dismiss an alert for that date; if the date changes and passes again, it comes back."
         }
       />
       <Card>
@@ -43,7 +43,7 @@ export default async function AlertsPage() {
                     <StageBadge stage={a.stage} />
                     <span>Due {formatDate(a.expectedCloseDate)}</span>
                     <span className="font-medium text-slate-700 tabular">{formatINR(a.value, { paise: false })}</span>
-                    {isManager && <span>Owner: {a.owner.name}</span>}
+                    {!a.canDismiss && <span>Owner: {a.owner.name} (only they can dismiss)</span>}
                   </div>
                 </div>
                 {a.canDismiss && <DismissAlertButton dealId={a.id} size="sm" />}

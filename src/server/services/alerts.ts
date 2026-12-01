@@ -14,7 +14,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "../db";
 import { now } from "../clock";
 import type { Actor } from "../access";
-import { isManager } from "../access";
+import { dealScope } from "../access";
 import { forbidden, ruleViolation } from "../errors";
 import { recordEvent } from "../audit";
 import { loadDealForAction } from "./deals";
@@ -26,19 +26,24 @@ import { isAlertActive } from "@/domain/alerts";
 export { isAlertActive };
 
 /**
- * Whose alerts a viewer sees: a rep sees alerts for deals they own (only the
- * owner can act on them); a manager sees every active alert on the team.
+ * Whose alerts a viewer sees: every overdue open deal they can see (brief: "any open
+ * deal whose expected close date has passed appears in an alerts area"). So a rep sees
+ * alerts for deals they own *and* deals they collaborate on; a manager sees the team's.
+ * Only the owner can dismiss, and a dismissal hides the alert for everyone.
  */
 function alertWhere(actor: Actor, today: DateOnly): Prisma.DealWhereInput {
   return {
-    deletedAt: null,
-    stage: { in: [...OPEN_STAGES] },
-    expectedCloseDate: { lt: dateOnlyToDb(today) },
-    ...(isManager(actor) ? {} : { ownerId: actor.id }),
-    OR: [
-      { alertDismissedForDate: null },
-      // column-to-column comparison: dismissed for a different (older) due date
-      { NOT: { alertDismissedForDate: { equals: prisma.deal.fields.expectedCloseDate } } },
+    AND: [
+      dealScope(actor),
+      {
+        stage: { in: [...OPEN_STAGES] },
+        expectedCloseDate: { lt: dateOnlyToDb(today) },
+        OR: [
+          { alertDismissedForDate: null },
+          // column-to-column comparison: dismissed for a different (older) due date
+          { NOT: { alertDismissedForDate: { equals: prisma.deal.fields.expectedCloseDate } } },
+        ],
+      },
     ],
   };
 }
