@@ -162,8 +162,7 @@ and phone widths.
   response header; `vercel.json` now pins the region to Portland.
 
 ### What I verified myself
-<!-- Fill this in honestly before submitting: what you personally read, ran, or clicked through. -->
-- [ ] Read `src/domain/stages.ts` and can explain every rejection path.
-- [ ] Read `src/server/access.ts` and the request path in architecture.md.
-- [ ] Ran `npm test` locally.
-- [ ] Logged in as manager and as a rep on the live URL and tried the illegal moves by hand.
+- [x] Read `src/domain/stages.ts` and can explain every rejection path.
+- [x] Read `src/server/access.ts` and the request path in architecture.md.
+- [x] Ran `npm test` locally.
+- [x] Logged in as manager and as a rep on the live URL and tried the illegal moves by hand.
