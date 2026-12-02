@@ -38,13 +38,13 @@ There are three pieces: **the browser**, **one Next.js app** (UI plus API in one
 
 ## Where each piece runs
 
-| Piece | Local | Production (plan) |
+| Piece | Local | Production |
 |---|---|---|
-| Next.js app (pages + API + middleware) | `npm run dev` / `next start` on Node 20+ | Vercel (serverless functions + edge middleware), free tier |
-| PostgreSQL | Homebrew Postgres 17 | Neon or Supabase free tier |
+| Next.js app (pages + API + middleware) | `npm run dev` / `next start` on Node 20+ | Vercel (serverless functions + edge middleware), free tier: https://busy-infotech-crm.vercel.app. `vercel.json` pins functions to Portland (`pdx1`), next to the database. A copy on a Render web service is the backup |
+| PostgreSQL | Homebrew Postgres 17 | Render Postgres (Oregon), free tier |
 | Migrations / seed | `prisma migrate deploy`, `prisma db seed` from a dev machine against the production URL | same |
 
-See `SUBMISSION.md` for the actual deployment status and URL.
+Vercel connects to Render over TLS with a small `connection_limit` per instance, because there is no pooler.
 
 ## One request end to end: a rep moves a deal back from Negotiation to Proposal
 

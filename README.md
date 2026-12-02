@@ -98,6 +98,10 @@ Errors look like `{"error": {"code": "SKIPS_STAGES", "message": "Stages cannot b
 
 ## Deploying (free tiers)
 
+**What is live:** app on Vercel (https://busy-infotech-crm.vercel.app), database on Render. With Render
+Postgres, use its External URL plus `?sslmode=require&connection_limit=3` for `DATABASE_URL` and
+`?sslmode=require` for `DIRECT_URL`; do not add `pgbouncer=true`. The Neon steps below are an alternative.
+
 1. **Database**: create a Postgres database on Neon (or Supabase). Copy the pooled and direct URLs.
 2. **Schema + demo data**, from your machine:
    ```bash

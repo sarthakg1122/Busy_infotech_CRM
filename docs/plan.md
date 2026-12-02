@@ -25,7 +25,7 @@ view polish. Never cut: server-side enforcement of goals 1, 4, 7 (partial succes
 
 **Honest summary:** the build was not spread over a week. It was done on 1 Dec 2026 in one
 continuous AI-assisted session (Claude Code doing the typing, me directing and reviewing; see
-`ai-prompts.md`). Wall-clock time from unpacking the zip to the docs commit was roughly **1.5 hours**,
+`ai-prompts.md`). Wall-clock time from unpacking the zip to the docs commit was roughly **1 hour**, and about 2 hours including the later requirement re-check and UI redesign,
 far under the 12-hour estimate, because the agent writes code much faster than a person. The
 commit timestamps are real and show that compressed timeline; nothing was backdated.
 
@@ -47,8 +47,8 @@ commit timestamps are real and show that compressed timeline; nothing was backda
   (decisions.md #10).
 
 ### What was cut or deferred
-- **Deployment** depends on accounts the agent doesn't have (Vercel, Neon/Supabase). The app is
-  production-built and verified locally; see SUBMISSION.md for status and exact steps.
+- **Deployment** was not done in the 1 Dec build session because it needed hosting accounts. It was done
+  on 2 Dec: database on Render, app on Vercel, with a Render web service kept as a backup.
 - No stretch goals. Not built on purpose (architecture.md, "What I decided not to build"): deleted-deal
   restore, login rate limiting, optimistic locking for plain edits, real-time updates.
 

@@ -149,6 +149,18 @@ and phone widths.
   that: 0 errors in 45 consecutive page loads and three full screenshot passes. Not proven to be
   the cause, since the error never reproduced on demand.
 
+### Follow-up: deploying to Render and Vercel (2 Dec)
+
+**What I got:** a Render Blueprint, then step-by-step instructions for Render and Vercel.
+
+**What went wrong:**
+- The first Render deploy was live but every demo login failed: the tables existed, the data did not.
+- The free Render service has no shell, so the seed was added to the build command for one deploy. A
+  second deploy then failed with "Database already has users". That is the seed's own duplicate guard;
+  the data was already complete (51 deals, 11 companies).
+- Vercel ran its functions in Virginia while the database is in Oregon. Found from the `x-vercel-id`
+  response header; `vercel.json` now pins the region to Portland.
+
 ### What I verified myself
 <!-- Fill this in honestly before submitting: what you personally read, ran, or clicked through. -->
 - [ ] Read `src/domain/stages.ts` and can explain every rejection path.

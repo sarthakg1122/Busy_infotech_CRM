@@ -3,18 +3,18 @@
 ## Links
 
 - **GitHub repository:** https://github.com/sarthakg1122/Busy_infotech_CRM
-- **Live application:** _not deployed yet: see "Deployment status" below_
+- **Live application:** https://busy-infotech-crm.vercel.app
 
 ## Notes for the reviewer
 
-- **Deployment status:** the app is built and verified locally (production `next build`, 142 passing
-  tests, every screen checked in headless Chrome), but it is **not hosted yet**: deploying needs a
-  Vercel and a Neon/Supabase account, which the build environment didn't have. Exact steps are in
-  `README.md → Deploying`. This line will be replaced with the URL once it's up.
-- Free-tier Postgres (Neon) suspends when idle; the first request after a quiet period can take a few
-  seconds. If a page shows "This page could not load", wait a moment and retry.
-- Demo data is generated relative to the day it was seeded (8 weeks of history ending "today"), so
-  the weekly chart and overdue alerts are populated whenever you look.
+- **Where it runs:** the whole Next.js app (pages + API) is on Vercel; the PostgreSQL database is on
+  Render. Both are free tiers. Checked on 2 Dec 2026: all four demo logins, every main page, the CSV
+  export, and that illegal stage moves and manager-only actions are refused.
+- **Backup URL:** https://busy-crm.onrender.com runs the same code on the same database. It sleeps when
+  idle and has taken 40-80 seconds to wake, so please use the Vercel link first.
+- If a page shows "This page could not load", wait a moment and retry.
+- Demo data was seeded on 2 Dec 2026 with 8 weeks of history ending that day. It is shared and live, so
+  other visitors may have changed some deals.
 - **Submission channel:** the README says the repo + live URL + this file are the whole submission
   with "no separate form", but the recruiter's email also lists a Google Form
   (forms.gle/uR54czVkSxWJsoPRA). Both are being done: this file is complete per the README, and the
@@ -55,7 +55,7 @@ instead, all accounts use the password **`Demo@1234`** (the `SEED_DEMO_PASSWORD`
 | Frontend | Next.js 15 App Router (React 19 server + client components), Tailwind CSS 4, Recharts | Server components render straight from the service layer, so filtering/pagination are server-side by construction; Tailwind for a consistent, quick-to-build design system |
 | Backend | Next.js route handlers → a framework-free service layer (TypeScript, Zod validation, jose JWT sessions, bcrypt) | One deployable, no CORS; every rule lives in `src/server/services` + `src/domain`, testable without HTTP (decisions.md #1) |
 | Database | PostgreSQL via Prisma 6 | Relational data with real FKs, NUMERIC money, CHECK constraints and a trigger for the append-only audit log |
-| Hosting | Planned: Vercel (app) + Neon (Postgres), free tiers | Next.js deploys natively on Vercel; Neon is free managed Postgres with a pooled URL for serverless |
+| Hosting | Vercel (app) + Render (Postgres), free tiers | Next.js deploys natively on Vercel and wakes much faster than a sleeping Render web service; Render provides the free managed Postgres |
 
 ## Goal checklist
 
@@ -74,14 +74,14 @@ instead, all accounts use the password **`Demo@1234`** (the `SEED_DEMO_PASSWORD`
 
 ## How much time did you actually spend?
 
-About 1.5 hours of wall-clock time on 1 Dec 2026, in one AI-assisted session (Claude Code wrote the
+About 2 hours of wall-clock time on 1 Dec 2026, including the UI redesign, in an AI-assisted session (Claude Code wrote the
 code under my direction; details and every correction it needed are in `docs/ai-prompts.md`). That
 is far below the 12-hour budget, and the commit timestamps show it; nothing was backdated.
 Deployment and my own hands-on review of the live app are additional time not counted here.
 
 ## What would you do next, with another 12 hours?
 
-1. Deploy, then run the "Things worth trying" table against the live URL from a fresh browser.
+1. Move the database to a host whose free tier does not expire, with a connection pooler for serverless.
 2. Browser end-to-end tests (Playwright) for the main flows. The service layer is well covered;
    the UI is only covered by manual screenshots.
 3. Trigram indexes for search and keyset pagination (the first things to break at 100×, see schema.md).
